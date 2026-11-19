@@ -1,126 +1,137 @@
-# dotfiles config
+# dotfiles
 
-This repository contains the configuration files and automated bootstrap setup for my macOS development environment, powered by [**mise**](https://mise.jdx.dev/) (`mise bootstrap` & `mise dotfiles`) and **Homebrew**.
+Cross-platform, multi-profile dotfiles and workstation bootstrap powered by [**chezmoi**](https://www.chezmoi.io/) and [**mise**](https://mise.jdx.dev/).
 
-## Included Applications & Tools
-
-All workstation tools, GUI apps, fonts, and runtimes are declaratively configured in [`mise.toml`](./mise.toml):
-
-### Core Prerequisites (Installed if missing)
-- `git`
-- `unzip`
-
-### Homebrew Formulae (`[bootstrap.packages]`)
-- `bat`
-- `btop`
-- `colima`
-- `docker`
-- `docker-buildx`
-- `docker-compose`
-- `eza`
-- `fastfetch`
-- `fd`
-- `fish` (configured as the default shell in `kitty.conf`)
-- `fzf`
-- `gh`
-- `lazydocker`
-- `lazygit`
-- `neovim` (LazyVim)
-- `rift` (`acsandmann/tap/rift`)
-- `ripgrep`
-- `starship`
-- `tmux` (with [TPM](https://github.com/tmux-plugins/tpm) via `[bootstrap.repos]`)
-- `yazi`
-- `zoxide`
-
-### Homebrew Casks & Fonts (`[bootstrap.packages]`)
-- `kitty`
-- `font-caskaydia-cove-nerd-font`
-
-### Language Runtimes (`[tools]`)
-- `node = "lts"` (used by Neovim Mason LSP and web tooling)
+Supports:
+- **macOS (Personal)** — Homebrew packages via `mise bootstrap`, Kitty, Fish, LazyVim, Tmux, Colima, Yazi, Rift
+- **macOS (Work)** — Homebrew packages via `mise bootstrap` + work casks (`1password-cli`, `bruno`, `mongodb-compass`), Kitty, Fish, LazyVim, Tmux, Colima
+- **Omarchy / Arch Linux** — `pacman` (skipping pre-installed Omarchy packages), Foot (with Fish & Omarchy live theming), LazyVim, Tmux, Yazi
 
 ---
 
-## Automated Installation (`install.sh`)
+## Quick Bootstrap
 
-Clone this repository and run `./install.sh`:
+On a fresh macOS or Arch/Omarchy machine:
 
 ```bash
-git clone git@github.com:alpolinar/.dotfiles.git ~/Dev/.dotfiles
-cd ~/Dev/.dotfiles
-./install.sh
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply alpolinar/.dotfiles
 ```
 
-### What `install.sh` does (in order):
-1. **Homebrew & Core Prerequisites**: Ensures Homebrew is installed and checks for `git` and `unzip` (installing them only if missing).
-2. **Package Audit**: Checks if any target tools already exist on the system (via Homebrew or another package manager). Already-installed packages are skipped while allowing the rest of the packages to install, and a summary prompt is displayed at the end of the run.
-3. **Standalone `mise` Installation**: Removes Homebrew's `mise` formula if present and installs the official standalone binary via `curl -fsSL https://mise.run | sh`.
-4. **Legacy GNU Stow Migration**: Cleanly migrates any legacy GNU Stow symlinks in `~/.config` and backs up conflicting files.
-5. **`mise bootstrap`**:
-   - Installs all `brew` formulae and `brew-cask` GUI apps/fonts.
-   - Clones Tmux Plugin Manager (`tpm`) to `~/.tmux/plugins/tpm`.
-   - Symlinks all dotfiles defined under `[dotfiles]` into `~/.config`.
-6. **Post-Bootstrap Setup**:
-   - Installs all configured `tmux` plugins headlessly via `~/.tmux/plugins/tpm/bin/install_plugins`.
-   - Installs and starts the **Rift** window manager launchd service (`rift service install` & `rift service start`). On first run, grant macOS Accessibility permissions in **System Settings → Privacy & Security → Accessibility**, run `rift service restart`, and press `Alt + Z` to activate window tiling on the current space.
+If `chezmoi` is already installed (e.g. `sudo pacman -S chezmoi` or `brew install chezmoi`):
 
-To preview what `install.sh` will do without making any changes:
 ```bash
-./install.sh --dry-run
+chezmoi init --apply alpolinar/.dotfiles
 ```
+
+During `chezmoi init`, you will be prompted once to select a machine profile:
+- `personal` — Personal Mac or Omarchy / Arch Linux
+- `work` — Work Mac
+
+Your choice is saved locally in `~/.config/chezmoi/chezmoi.toml` (untracked).
+
+### What Bootstrap Does
+
+1. **Templates & deploys dotfiles** from [`home/`](./home/) based on OS and profile (`.chezmoiignore` + `.tmpl` files).
+2. **Clones Tmux Plugin Manager (TPM)** to `~/.tmux/plugins/tpm` via `.chezmoiexternal.toml` and installs tmux plugins headlessly.
+3. **Installs OS packages**:
+   - **macOS:** Ensures Homebrew and standalone `mise` are installed, renders `~/.config/mise/config.toml` with your profile's `[bootstrap.packages]`, and runs `mise bootstrap packages apply --yes` + `mise install --yes`.
+   - **Arch / Omarchy:** Checks each package in [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml) with `pacman -Q` (safely skipping pre-installed packages and virtual providers like Omarchy's `mise-bin`), installs only missing packages via `sudo pacman -S --needed --noconfirm`, and runs `mise install --yes`.
+4. **Post-setup (Personal Mac only):** Installs and starts the **Rift** launchd service (`rift service install` & `rift service start`). On first run, grant Accessibility permissions in **System Settings → Privacy & Security → Accessibility**, run `rift service restart`, and press `Alt + Z`.
 
 ---
 
-## Day-to-Day Usage with `mise`
+## Package & Config Matrix
 
-Because `~/.config/mise/config.toml` is symlinked to `mise.toml`, you can run `mise` commands from anywhere:
+All packages are declared in [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml).
 
-```bash
-# Check status of packages, repos, and dotfiles
-mise bootstrap status
-mise dotfiles status
+| Category | Personal Mac | Work Mac | Omarchy / Arch |
+| :--- | :--- | :--- | :--- |
+| **Core CLI** | `bat`, `btop`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `gh`, `jq`, `lazydocker`, `lazygit`, `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same | Same (`github-cli` for `gh`, `mise`) — pre-installed packages skipped |
+| **Containers** | `colima`, `docker`, `docker-compose`, `docker-buildx` | `colima`, `docker`, `docker-compose` | `docker`, `docker-compose`, `docker-buildx` (native) |
+| **Terminal & Font** | `kitty`, `font-caskaydia-cove-nerd-font` | `kitty`, `font-caskaydia-cove-nerd-font` | `foot` (Omarchy default, launches `/usr/bin/fish`, preserves Omarchy live theme) |
+| **Profile / OS Extras** | `yazi`, `rift` | `1password-cli`, `bruno`, `mongodb-compass` (casks) | `yazi` |
+| **Global `mise` Runtimes** | `node = "lts"` (for LazyVim Mason LSP) | `node = "lts"` | `node = "lts"` |
 
-# Apply changes after editing mise.toml
-mise bootstrap
-
-# Add a new Homebrew formula or cask to mise.toml
-mise bootstrap packages use brew:jq
-mise bootstrap packages use brew-cask:raycast
-
-# Preview dotfile symlink differences
-mise dotfiles diff
-```
+All other language runtimes (Python, Go, Rust, project-specific Node versions, etc.) are intentionally kept out of global `mise` config so they stay isolated per project via project-local `mise.toml`.
 
 ---
 
-## ENV Variables
+## Machine-Specific Local Overrides (Untracked)
 
-Create an environment file called `env` in `~/.config/sessions/env` and add the following:
- - `WORK_DIR=/your/work/dir/path`
+### Fish Shell (`~/.config/fish/config.local.fish`)
 
-Relative path works.
+`~/.config/fish/config.fish` automatically sources `~/.config/fish/config.local.fish` at the end if the file exists. **This file is intentionally untracked by chezmoi**, so you can keep machine-only `PATH` entries, environment variables, or aliases there without dirtying the repo.
 
-## tmux
+Example `~/.config/fish/config.local.fish`:
 
-[Tmux Plugin Manager (TPM)](https://github.com/tmux-plugins/tpm) is automatically cloned to `~/.tmux/plugins/tpm` and plugins are installed during `./install.sh`.
-To manually reload or install plugins inside `tmux`, press `<prefix> + I` (configured prefix: `ctrl-s + I`).
+```fish
+# Machine-specific PATHs
+fish_add_path -g \
+    "$HOME/.antigravity/antigravity/bin" \
+    "$HOME/.antigravity-ide/antigravity-ide/bin"
 
-## neovim
+# Machine-specific environment variables
+set -gx WORK_DIR "$HOME/Work"
+```
 
-To install `mason LSP`, make sure `node` and `npm` are installed (e.g., via `mise use node@lts`).
+Fish also automatically loads any untracked `*.fish` files you drop into `~/.config/fish/conf.d/`.
+
+### Git Identity (`~/.gitconfig.local`)
+
+`~/.gitconfig` sets sensible Git defaults (rebase on pull, histogram diffs, `rerere`, common aliases) without hardcoding `user.name` or `user.email`, and includes `~/.gitconfig.local` at the end.
+
+- **On Omarchy:** `~/.config/git/config` already stores your Git identity and `gh` credential helper; `~/.gitconfig` layers on top without overwriting it.
+- **On macOS (or fresh Linux):** Create `~/.gitconfig.local` (untracked) with your machine's identity:
+  ```ini
+  [user]
+      name = Your Name
+      email = your@email.com
+  ```
 
 ---
 
-## Uninstallation (`uninstall.sh`)
+## Day-to-Day Usage
 
-To unlink all managed dotfiles and remove TPM while keeping your installed applications:
+### Chezmoi
 
 ```bash
-./uninstall.sh
+# Preview pending changes before applying
+chezmoi diff
+
+# Apply repo changes (and re-run any modified package scripts)
+chezmoi apply
+
+# Pull latest dotfiles from GitHub and apply
+chezmoi update
+
+# Edit a managed file in the chezmoi source tree
+chezmoi edit ~/.config/fish/config.fish
+
+# Re-prompt for machine profile
+chezmoi init --prompt
 ```
 
-Additional flags:
-- `./uninstall.sh --dry-run` — Preview what will be unlinked/removed without making changes.
-- `./uninstall.sh --packages` — Also uninstall the Homebrew formulae and casks declared in `mise.toml`.
-- `./uninstall.sh --all` — Unlink dotfiles, remove TPM, uninstall the Homebrew packages, and remove `mise`.
+### Mise
+
+```bash
+# On macOS: inspect or upgrade Homebrew packages managed by mise bootstrap
+mise bootstrap packages status
+mise bootstrap packages upgrade
+
+# Per-project runtime isolation (run inside a project directory)
+mise use node@22
+mise use python@3.13
+```
+
+### Tmux
+
+TPM is automatically cloned to `~/.tmux/plugins/tpm` and plugins are installed on bootstrap. To manually install or update plugins inside `tmux`, press `<prefix> + I` (configured prefix: `Ctrl+Space`).
+
+---
+
+## Deprecated Directories
+
+The following directories remain in the repository for historical reference only and are **deprecated** (not managed by chezmoi):
+
+- [`aerospace/`](./aerospace/) — Legacy macOS AeroSpace window manager config (replaced by `rift` on Personal Mac and Hyprland on Omarchy).
+- [`nix/`](./nix/) — Legacy Nix / Home Manager flake experiment (replaced by `chezmoi` + `mise`).

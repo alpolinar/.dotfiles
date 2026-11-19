@@ -1,0 +1,61 @@
+packages:
+  darwin:
+    common:
+      brews:
+        - bat
+        - btop
+        - colima
+        - docker
+        - docker-compose
+        - eza
+        - fastfetch
+        - fd
+        - fish
+        - fzf
+        - gh
+        - jq
+        - lazydocker
+        - lazygit
+        - neovim
+        - ripgrep
+        - starship
+        - tmux
+        - zoxide
+      casks:
+        - font-caskaydia-cove-nerd-font
+        - kitty
+    personal:
+      brews:
+        - docker-buildx
+        - yazi
+        - acsandmann/tap/rift
+      casks: []
+    work:
+      brews: []
+      casks:
+        - 1password-cli
+        - bruno
+        - mongodb-compass
+  arch:
+    pacman:
+      - bat
+      - btop
+      - docker
+      - docker-buildx
+      - docker-compose
+      - eza
+      - fastfetch
+      - fd
+      - fish
+      - fzf
+      - github-cli
+      - jq
+      - lazydocker
+      - lazygit
+      - mise
+      - neovim
+      - ripgrep
+      - starship
+      - tmux
+      - yazi
+      - zoxide

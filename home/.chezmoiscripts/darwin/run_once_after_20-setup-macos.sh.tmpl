@@ -1,0 +1,17 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .profile "personal") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv bash)"
+elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv bash)"
+fi
+
+if command -v rift >/dev/null 2>&1; then
+    echo "[chezmoi] Setting up and starting Rift background service..."
+    rift service install || echo "[chezmoi] WARN: rift service install returned non-zero; check Accessibility permissions."
+    rift service start || echo "[chezmoi] WARN: rift service start returned non-zero; grant Accessibility permissions and run 'rift service restart'."
+    echo "[chezmoi] Rift configured. Grant Accessibility permissions in System Settings -> Privacy & Security -> Accessibility, then run 'rift service restart' and press Alt+Z."
+fi
+{{- end -}}

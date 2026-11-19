@@ -1,0 +1,33 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+
+set -euo pipefail
+
+if ! command -v pacman >/dev/null 2>&1; then
+    echo "[chezmoi] Non-Arch Linux detected (pacman not found); skipping Arch package installation."
+    exit 0
+fi
+
+packages=(
+{{- range .packages.arch.pacman }}
+    {{ . | quote }}
+{{- end }}
+)
+
+missing=()
+for pkg in "${packages[@]}"; do
+    # pacman -Q resolves virtual providers too (e.g., Omarchy's mise-bin satisfies mise)
+    if ! pacman -Q "$pkg" >/dev/null 2>&1; then
+        missing+=("$pkg")
+    fi
+done
+
+if [ "${#missing[@]}" -eq 0 ]; then
+    echo "[chezmoi] All Arch packages are already installed."
+    exit 0
+fi
+
+echo "[chezmoi] Installing missing Arch packages: ${missing[*]}"
+sudo pacman -S --needed --noconfirm "${missing[@]}"
+{{- end -}}

@@ -1,0 +1,9 @@
+{{- $profile := promptChoiceOnce . "profile" "Select machine profile" (list "personal" "work") -}}
+{{- $isOmarchy := false -}}
+{{- if and (eq .chezmoi.os "linux") (stat "/usr/share/omarchy") -}}
+{{-   $isOmarchy = true -}}
+{{- end -}}
+
+[data]
+    profile = {{ $profile | quote }}
+    is_omarchy = {{ $isOmarchy }}

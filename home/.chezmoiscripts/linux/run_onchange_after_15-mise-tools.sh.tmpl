@@ -1,0 +1,16 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# mise config hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+
+set -euo pipefail
+
+export PATH="${HOME}/.local/bin:${PATH}"
+if ! command -v mise >/dev/null 2>&1; then
+    echo "[chezmoi] mise not found; skipping global tool installation."
+    exit 0
+fi
+
+echo "[chezmoi] Installing global mise tools..."
+mise trust "${HOME}/.config/mise/config.toml"
+mise install --yes
+{{- end -}}

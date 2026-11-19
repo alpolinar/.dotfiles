@@ -1,0 +1,42 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+# mise config hash:   {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# profile:            {{ .profile }}
+
+set -euo pipefail
+
+# 1. Ensure Homebrew is installed and in PATH
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv bash)"
+elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv bash)"
+elif ! command -v brew >/dev/null 2>&1; then
+    echo "[chezmoi] Installing Homebrew..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv bash)"
+    elif [ -x /usr/local/bin/brew ]; then
+        eval "$(/usr/local/bin/brew shellenv bash)"
+    fi
+fi
+
+# 2. Ensure standalone mise is installed
+export PATH="${HOME}/.local/bin:${PATH}"
+MISE_BIN="${HOME}/.local/bin/mise"
+if [ ! -x "$MISE_BIN" ] && ! command -v mise >/dev/null 2>&1; then
+    echo "[chezmoi] Installing standalone mise..."
+    curl -fsSL https://mise.run | sh
+fi
+
+MISE_CMD="${MISE_BIN}"
+if [ ! -x "$MISE_CMD" ]; then
+    MISE_CMD="$(command -v mise)"
+fi
+
+# 3. Trust global mise config and apply Homebrew packages + global tools
+echo "[chezmoi] Running mise bootstrap packages apply (profile: {{ .profile }})..."
+"$MISE_CMD" trust "${HOME}/.config/mise/config.toml"
+"$MISE_CMD" bootstrap packages apply --yes
+"$MISE_CMD" install --yes
+{{- end -}}

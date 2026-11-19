@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TPM_INSTALL="${HOME}/.tmux/plugins/tpm/bin/install_plugins"
+if [ -x "$TPM_INSTALL" ] && command -v tmux >/dev/null 2>&1; then
+    echo "[chezmoi] Installing tmux plugins via TPM..."
+    "$TPM_INSTALL"
+else
+    echo "[chezmoi] Skipping TPM plugin install (tmux or TPM not ready); press <prefix> + I inside tmux."
+fi
