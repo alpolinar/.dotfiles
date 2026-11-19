@@ -4,6 +4,8 @@
 {{-   $isOmarchy = true -}}
 {{- end -}}
 
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
 [data]
     profile = {{ $profile | quote }}
     is_omarchy = {{ $isOmarchy }}
