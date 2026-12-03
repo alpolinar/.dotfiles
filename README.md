@@ -78,7 +78,7 @@ Fish also automatically loads any untracked `*.fish` files you drop into `~/.con
 
 ### Git Identity (`~/.gitconfig.local`)
 
-`~/.gitconfig` sets sensible Git defaults (rebase on pull, histogram diffs, `rerere`, common aliases) without hardcoding `user.name` or `user.email`, and includes `~/.gitconfig.local` at the end.
+`~/.gitconfig` sets sensible Git defaults (rebase on pull, histogram diffs, `rerere`, common aliases), automatically configures the `gh auth git-credential` helper for `github.com` and `gist.github.com` when `gh` is installed, avoids hardcoding `user.name` or `user.email`, and includes `~/.gitconfig.local` at the end.
 
 - **On Omarchy:** `~/.config/git/config` already stores your Git identity and `gh` credential helper; `~/.gitconfig` layers on top without overwriting it.
 - **On macOS (or fresh Linux):** Create `~/.gitconfig.local` (untracked) with your machine's identity:

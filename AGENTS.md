@@ -12,7 +12,7 @@ Supported targets:
 
 ## Repository Structure
 
-- `.chezmoiroot` points chezmoi to `home/`. **Always edit managed dotfiles under `home/`**, using chezmoi naming conventions (`dot_config/`, `dot_gitconfig`, `*.tmpl`).
+- `.chezmoiroot` points chezmoi to `home/`. **Always edit managed dotfiles under `home/`**, using chezmoi naming conventions (`dot_config/`, `dot_gitconfig.tmpl`, `*.tmpl`).
 - `home/.chezmoi.toml.tmpl` — Prompts for `profile` (`personal` | `work`), detects `distro` (`.chezmoi.osRelease.id` on Linux, `"macos"` on macOS) and `pkg_manager` (`brew`, `pacman`, `apt`, `dnf`), and sets `is_omarchy` (`stat "/usr/share/omarchy"`).
 - `home/.chezmoiignore` — Filters OS-specific and profile-specific files and scripts (`.chezmoiscripts/darwin/**`, `.chezmoiscripts/linux/**`, `.config/kitty/**`, `.config/foot/**`, `.config/rift/**`, `.config/yazi/**`, `.colima/**`, `.docker/config.json`).
 - `home/.chezmoiexternal.toml` — Declares external git repositories (Tmux Plugin Manager at `~/.tmux/plugins/tpm`).
@@ -31,7 +31,7 @@ Supported targets:
    - On `pacman` systems (Arch/CachyOS/Omarchy), keep `pacman -Q` checks in the install script because virtual providers (e.g., Omarchy's `mise-bin` provides `mise`) satisfy package names.
 2. **Omarchy-specific rules:**
    - Preserve the `is_omarchy` conditional `include=~/.local/state/omarchy/current/theme/foot.ini` in `home/dot_config/foot/foot.ini.tmpl` so Omarchy's live theme switcher keeps working without breaking non-Omarchy Linux.
-   - Do **not** manage `~/.config/git/config` — Omarchy stores its git defaults, user identity, and `gh` credential helper there. Shared Git defaults belong in `home/dot_gitconfig` (without `[user]` name/email).
+   - Do **not** manage `~/.config/git/config` — Omarchy stores its git defaults, user identity, and `gh` credential helper there. Shared Git defaults (and automatic `gh` credential helper setup when `gh` is installed) belong in `home/dot_gitconfig.tmpl` (without `[user]` name/email).
 3. **Global `mise` runtimes:**
    - Keep only `node = "lts"` in `home/dot_config/mise/config.toml.tmpl` under `[tools]` (required by LazyVim Mason LSP). Other runtimes should remain per-project.
 4. **Untracked local overrides:**

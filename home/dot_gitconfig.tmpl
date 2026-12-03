@@ -1,0 +1,56 @@
+{{- $gh := lookPath "gh" -}}
+{{- if and (not $gh) (eq .chezmoi.os "darwin") -}}
+{{-   if stat "/opt/homebrew/bin/gh" -}}
+{{-     $gh = "/opt/homebrew/bin/gh" -}}
+{{-   else if stat "/usr/local/bin/gh" -}}
+{{-     $gh = "/usr/local/bin/gh" -}}
+{{-   end -}}
+{{- end -}}
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+
+[commit]
+	verbose = true
+
+[column]
+	ui = auto
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = -version:refname
+
+[rerere]
+	enabled = true
+	autoupdate = true
+{{- if $gh }}
+
+[credential "https://github.com"]
+	helper =
+	helper = !{{ $gh }} auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !{{ $gh }} auth git-credential
+{{- end }}
+
+[include]
+	path = ~/.gitconfig.local
