@@ -1,16 +1,20 @@
 {{- if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
+{{- $pkgManager := get . "pkg_manager" | default "" }}
+{{- $distro := get . "distro" | default "linux" }}
 # packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+# pkg_manager: {{ $pkgManager }}
 
 set -euo pipefail
 
+{{ if eq $pkgManager "pacman" -}}
 if ! command -v pacman >/dev/null 2>&1; then
-    echo "[chezmoi] Non-Arch Linux detected (pacman not found); skipping Arch package installation."
+    echo "[chezmoi] pacman not found; skipping package installation."
     exit 0
 fi
 
 packages=(
-{{- range .packages.arch.pacman }}
+{{- range .packages.linux.pacman }}
     {{ . | quote }}
 {{- end }}
 )
@@ -24,10 +28,66 @@ for pkg in "${packages[@]}"; do
 done
 
 if [ "${#missing[@]}" -eq 0 ]; then
-    echo "[chezmoi] All Arch packages are already installed."
+    echo "[chezmoi] All pacman packages are already installed."
     exit 0
 fi
 
-echo "[chezmoi] Installing missing Arch packages: ${missing[*]}"
+echo "[chezmoi] Installing missing pacman packages: ${missing[*]}"
 sudo pacman -S --needed --noconfirm "${missing[@]}"
+{{- else if eq $pkgManager "apt" -}}
+if ! command -v apt-get >/dev/null 2>&1; then
+    echo "[chezmoi] apt-get not found; skipping package installation."
+    exit 0
+fi
+
+packages=(
+{{- range .packages.linux.apt }}
+    {{ . | quote }}
+{{- end }}
+)
+
+missing=()
+for pkg in "${packages[@]}"; do
+    if ! dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -qx "install ok installed"; then
+        missing+=("$pkg")
+    fi
+done
+
+if [ "${#missing[@]}" -eq 0 ]; then
+    echo "[chezmoi] All apt packages are already installed."
+    exit 0
+fi
+
+echo "[chezmoi] Updating apt cache and installing missing packages: ${missing[*]}"
+sudo apt-get update
+sudo apt-get install -y "${missing[@]}"
+{{- else if eq $pkgManager "dnf" -}}
+if ! command -v dnf >/dev/null 2>&1; then
+    echo "[chezmoi] dnf not found; skipping package installation."
+    exit 0
+fi
+
+packages=(
+{{- range .packages.linux.dnf }}
+    {{ . | quote }}
+{{- end }}
+)
+
+missing=()
+for pkg in "${packages[@]}"; do
+    if ! rpm -q "$pkg" >/dev/null 2>&1; then
+        missing+=("$pkg")
+    fi
+done
+
+if [ "${#missing[@]}" -eq 0 ]; then
+    echo "[chezmoi] All dnf packages are already installed."
+    exit 0
+fi
+
+echo "[chezmoi] Installing missing dnf packages: ${missing[*]}"
+sudo dnf install -y "${missing[@]}"
+{{- else -}}
+echo "[chezmoi] Unsupported or unknown Linux package manager (distro={{ $distro }}, pkg_manager={{ $pkgManager }}); skipping package installation."
+{{- end }}
 {{- end -}}

@@ -1,11 +1,32 @@
 {{- $profile := promptChoiceOnce . "profile" "Select machine profile" (list "personal" "work") -}}
+{{- $distro := "" -}}
+{{- $pkgManager := "" -}}
 {{- $isOmarchy := false -}}
-{{- if and (eq .chezmoi.os "linux") (stat "/usr/share/omarchy") -}}
-{{-   $isOmarchy = true -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $distro = "macos" -}}
+{{-   $pkgManager = "brew" -}}
+{{- else if eq .chezmoi.os "linux" -}}
+{{-   if hasKey .chezmoi "osRelease" -}}
+{{-     $distro = get .chezmoi.osRelease "id" | default "linux" -}}
+{{-   else -}}
+{{-     $distro = "linux" -}}
+{{-   end -}}
+{{-   if lookPath "pacman" -}}
+{{-     $pkgManager = "pacman" -}}
+{{-   else if lookPath "apt-get" -}}
+{{-     $pkgManager = "apt" -}}
+{{-   else if lookPath "dnf" -}}
+{{-     $pkgManager = "dnf" -}}
+{{-   end -}}
+{{-   if stat "/usr/share/omarchy" -}}
+{{-     $isOmarchy = true -}}
+{{-   end -}}
 {{- end -}}
 
 sourceDir = {{ .chezmoi.workingTree | quote }}
 
 [data]
     profile = {{ $profile | quote }}
+    distro = {{ $distro | quote }}
+    pkg_manager = {{ $pkgManager | quote }}
     is_omarchy = {{ $isOmarchy }}

@@ -1,5 +1,7 @@
 [main]
+{{- if get . "is_omarchy" | default false }}
 include=~/.local/state/omarchy/current/theme/foot.ini
+{{- end }}
 shell=/usr/bin/fish
 term=xterm-256color
 font=JetBrainsMono Nerd Font:size=8

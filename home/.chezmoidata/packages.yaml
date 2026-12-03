@@ -36,7 +36,7 @@ packages:
         - 1password-cli
         - bruno
         - mongodb-compass
-  arch:
+  linux:
     pacman:
       - bat
       - btop
@@ -58,4 +58,37 @@ packages:
       - starship
       - tmux
       - yazi
+      - zoxide
+    apt:
+      - bat
+      - btop
+      - curl
+      - docker.io
+      - docker-compose
+      - fd-find
+      - fish
+      - fzf
+      - gh
+      - git
+      - jq
+      - neovim
+      - ripgrep
+      - tmux
+      - zoxide
+    dnf:
+      - bat
+      - btop
+      - curl
+      - docker-compose
+      - fastfetch
+      - fd-find
+      - fish
+      - fzf
+      - gh
+      - git
+      - jq
+      - moby-engine
+      - neovim
+      - ripgrep
+      - tmux
       - zoxide

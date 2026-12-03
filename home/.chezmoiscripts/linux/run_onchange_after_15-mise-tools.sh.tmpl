@@ -6,6 +6,13 @@ set -euo pipefail
 
 export PATH="${HOME}/.local/bin:${PATH}"
 if ! command -v mise >/dev/null 2>&1; then
+    if command -v curl >/dev/null 2>&1; then
+        echo "[chezmoi] Installing standalone mise..."
+        curl -fsSL https://mise.run | sh
+    fi
+fi
+
+if ! command -v mise >/dev/null 2>&1; then
     echo "[chezmoi] mise not found; skipping global tool installation."
     exit 0
 fi
