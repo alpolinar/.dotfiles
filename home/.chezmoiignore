@@ -1,12 +1,14 @@
 {{- if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/darwin/**
+.config/aerospace/**
 .colima/**
 .docker/config.json
 {{- end }}
 
 {{- if eq .chezmoi.os "darwin" }}
 .chezmoiscripts/linux/**
-{{-   if eq .profile "work" }}
+{{-   if ne .profile "personal" }}
+.config/aerospace/**
 .colima/**
 .docker/config.json
 {{-   end }}

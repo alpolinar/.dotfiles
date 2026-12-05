@@ -3,7 +3,7 @@
 Cross-platform, multi-profile dotfiles and terminal environment bootstrap powered by [**chezmoi**](https://www.chezmoi.io/), native OS package managers (**Homebrew** / **`pacman`** / `apt` / `dnf`), and [**mise**](https://mise.jdx.dev/) (for language runtimes only).
 
 Supports:
-- **macOS (Personal)** — Core terminal stack + Colima/Docker (`colima`, `docker`, `docker-compose`, `docker-buildx`) via native `brew install`, Kitty, Fish, LazyVim, Tmux
+- **macOS (Personal)** — Core terminal stack + Colima/Docker (`colima`, `docker`, `docker-compose`, `docker-buildx`) + AeroSpace (`nikitabobko/tap/aerospace`) via native `brew install`, Kitty, Fish, LazyVim, Tmux
 - **macOS (Work — Iru / no-`sudo`)** — Core terminal stack via pre-installed Homebrew (zero `curl | sh`, no `sudo` required, skips Iru-installed apps), Kitty, Fish, LazyVim, Tmux
 - **Linux (`pacman` / `apt` / `dnf`)** — Package-manager detection across Arch/CachyOS (`kitty` + `ttf-cascadia-code-nerd`), Omarchy (`foot` with live theming when `is_omarchy` is true + `ttf-cascadia-code-nerd`), Debian/Ubuntu (`apt`), and Fedora (`dnf`)
 
@@ -21,7 +21,7 @@ chezmoi init --apply alpolinar/.dotfiles
 ```
 
 During `chezmoi init` on macOS, you will be prompted once to select a machine profile:
-- `personal` — Personal Mac (core terminal stack + Colima/Docker)
+- `personal` — Personal Mac (core terminal stack + Colima/Docker + AeroSpace)
 - `work` — Work Mac (core terminal stack only; Iru & no-`sudo` safe)
 
 ### Linux (Omarchy / CachyOS / `apt` / `dnf`)
@@ -59,7 +59,7 @@ All packages are declared in [`home/.chezmoidata/packages.yaml`](./home/.chezmoi
 | :--- | :--- | :--- | :--- | :--- |
 | **Core Terminal Stack** | `bat`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `gh`, `lazygit`, `mise`, `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same | `bat`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `github-cli`, `lazygit`, `mise` (`mise-bin`), `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same (`mise`) |
 | **Terminal & Font** | `kitty`, `font-caskaydia-cove-nerd-font` | `kitty`, `font-caskaydia-cove-nerd-font` | `foot` (live theme via `is_omarchy`), `ttf-cascadia-code-nerd` | `kitty`, `ttf-cascadia-code-nerd` |
-| **Profile Extras** | `colima`, `docker`, `docker-buildx`, `docker-compose` | *(managed via Iru / Homebrew outside dotfiles)* | *(configured per machine)* | *(configured per machine)* |
+| **Profile Extras** | `colima`, `docker`, `docker-buildx`, `docker-compose`, `nikitabobko/tap/aerospace` (AeroSpace) | *(managed via Iru / Homebrew outside dotfiles)* | *(configured per machine)* | *(configured per machine)* |
 | **Global `mise` Runtimes** | `node = "lts"` (for LazyVim Mason LSP) | `node = "lts"`, `pnpm = "10"` + Node version-file `[settings]` | `node = "lts"` | `node = "lts"` |
 
 All other language runtimes (Python, Go, Rust, project-specific Node versions, etc.) are intentionally kept out of global `mise` config so they stay isolated per project via project-local `mise.toml`.
@@ -143,5 +143,4 @@ TPM is automatically cloned to `~/.tmux/plugins/tpm` and plugins are installed o
 
 The following directories remain in the repository for historical reference only and are **deprecated** (not managed by chezmoi):
 
-- [`aerospace/`](./aerospace/) — Legacy macOS AeroSpace window manager config.
 - [`nix/`](./nix/) — Legacy Nix / Home Manager flake experiment (replaced by `chezmoi` + `mise`).

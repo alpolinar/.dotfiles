@@ -25,7 +25,8 @@ packages:
         - docker
         - docker-buildx
         - docker-compose
-      casks: []
+      casks:
+        - nikitabobko/tap/aerospace
     work:
       brews: []
       casks: []

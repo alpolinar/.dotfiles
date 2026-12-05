@@ -7,14 +7,14 @@ Repository guide for AI coding agents working in this dotfiles repo.
 This repository manages cross-platform, multi-profile dotfiles using **chezmoi** (dotfiles, templating, conditional ignores, external repos, and bootstrap scripts), **native OS package managers** (`brew` CLI on macOS; `pacman`, `apt`, or `dnf` on Linux), and **mise** (for global `node = "lts"` and per-project language runtimes only).
 
 Supported targets:
-- **macOS (`darwin`)** with profile `personal` (core terminal stack + Colima/Docker) or `work` (core terminal stack only; IT/Iru-managed with no `sudo`)
+- **macOS (`darwin`)** with profile `personal` (core terminal stack + Colima/Docker + AeroSpace) or `work` (core terminal stack only; IT/Iru-managed with no `sudo`)
 - **Linux (`linux`)** (`pacman`, `apt`, or `dnf`, defaulting `profile` to `"personal"` with no prompt; Omarchy detected via `is_omarchy`)
 
 ## Repository Structure
 
 - `.chezmoiroot` points chezmoi to `home/`. **Always edit managed dotfiles under `home/`**, using chezmoi naming conventions (`dot_config/`, `dot_gitconfig.tmpl`, `*.tmpl`).
 - `home/.chezmoi.toml.tmpl` — Prompts for `profile` (`personal` | `work`) on `darwin` only (defaults to `"personal"` on `linux`), detects `distro` (`.chezmoi.osRelease.id` on Linux, `"macos"` on macOS) and `pkg_manager` (`brew`, `pacman`, `apt`, `dnf`), and sets `is_omarchy` (`stat "/usr/share/omarchy"`).
-- `home/.chezmoiignore` — Filters OS-specific and profile-specific files and scripts (`.chezmoiscripts/darwin/**`, `.chezmoiscripts/linux/**`, `.config/kitty/**`, `.config/foot/**`, `.colima/**`, `.docker/config.json`). `kitty` is deployed on macOS and non-Omarchy Linux (e.g., CachyOS); `foot` is deployed on Omarchy (`is_omarchy == true`); `.colima/**` and `.docker/config.json` are deployed on `darwin/personal` only.
+- `home/.chezmoiignore` — Filters OS-specific and profile-specific files and scripts (`.chezmoiscripts/darwin/**`, `.chezmoiscripts/linux/**`, `.config/aerospace/**`, `.config/kitty/**`, `.config/foot/**`, `.colima/**`, `.docker/config.json`). `kitty` is deployed on macOS and non-Omarchy Linux (e.g., CachyOS); `foot` is deployed on Omarchy (`is_omarchy == true`); `.config/aerospace/**`, `.colima/**`, and `.docker/config.json` are deployed on `darwin/personal` only.
 - `home/.chezmoiexternal.toml` — Declares external git repositories (Tmux Plugin Manager at `~/.tmux/plugins/tpm`).
 - `home/.chezmoidata/packages.yaml` — Single source of truth for all packages across `darwin.common`, `darwin.personal`, `darwin.work`, `linux.pacman`, `linux.pacman_non_omarchy`, `linux.apt`, and `linux.dnf`.
 - `home/dot_config/kitty/kitty.conf.tmpl` — Kitty config shared across macOS and non-Omarchy Linux, templating the `shell` path (`/opt/homebrew/bin/fish` or `/usr/local/bin/fish` on `darwin`, `/usr/bin/fish` on `linux`).
@@ -42,7 +42,7 @@ Supported targets:
 5. **Untracked local overrides:**
    - `~/.config/fish/config.local.fish` and `~/.gitconfig.local` are intentionally untracked by chezmoi. Do not add them to `home/`.
 6. **Deprecated directories:**
-   - `aerospace/` and `nix/` at the repository root are deprecated legacy configs kept for reference. Do not wire them into chezmoi or modify them unless explicitly requested.
+   - `nix/` at the repository root is a deprecated legacy config kept for reference. Do not wire it into chezmoi or modify it unless explicitly requested.
 
 ## Verification
 

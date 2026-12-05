@@ -92,6 +92,10 @@ for cask in "${casks[@]}"; do
         echo "[chezmoi] Skipping cask 'kitty' (already installed outside Homebrew)."
         continue
     fi
+    if [ "$cask_short" = "aerospace" ] && { [ -d "/Applications/AeroSpace.app" ] || [ -d "${HOME}/Applications/AeroSpace.app" ]; }; then
+        echo "[chezmoi] Skipping cask 'aerospace' (already installed outside Homebrew)."
+        continue
+    fi
     if [ "$cask_short" = "font-caskaydia-cove-nerd-font" ] && ls "${HOME}/Library/Fonts/"*CaskaydiaCove* /Library/Fonts/*CaskaydiaCove* >/dev/null 2>&1; then
         echo "[chezmoi] Skipping cask 'font-caskaydia-cove-nerd-font' (font already installed)."
         continue
