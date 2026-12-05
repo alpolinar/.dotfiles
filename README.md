@@ -3,7 +3,7 @@
 Cross-platform, multi-profile dotfiles and workstation bootstrap powered by [**chezmoi**](https://www.chezmoi.io/) and [**mise**](https://mise.jdx.dev/).
 
 Supports:
-- **macOS (Personal)** — Homebrew packages via `mise bootstrap`, Kitty, Fish, LazyVim, Tmux, Colima, Yazi, Rift
+- **macOS (Personal)** — Homebrew packages via `mise bootstrap`, Kitty, Fish, LazyVim, Tmux, Colima, Yazi
 - **macOS (Work)** — Homebrew packages via `mise bootstrap` + work casks (`1password-cli`, `bruno`, `mongodb-compass`), Kitty, Fish, LazyVim, Tmux, Colima
 - **Linux (`pacman` / `apt` / `dnf`)** — Package-manager detection across Arch/CachyOS/Omarchy (`pacman`), Debian/Ubuntu (`apt`), and Fedora (`dnf`), Foot (with Fish, plus Omarchy live theming when `is_omarchy` is true), LazyVim, Tmux, Yazi
 
@@ -36,7 +36,6 @@ Your choice (along with detected `distro`, `pkg_manager`, and `is_omarchy`) is s
 3. **Installs OS packages**:
    - **macOS:** Ensures Homebrew and standalone `mise` are installed, renders `~/.config/mise/config.toml` with your profile's `[bootstrap.packages]`, and runs `mise bootstrap packages apply --yes` + `mise install --yes`.
    - **Linux (`pacman` / `apt` / `dnf`):** Dispatches on the detected `pkg_manager` (`pacman`, `apt`, or `dnf`) using the corresponding list in [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml), skips already-installed packages (including virtual providers like Omarchy's `mise-bin`), installs missing ones, installs standalone `mise` if needed on `apt`/`dnf`, and runs `mise install --yes`. `is_omarchy` is only used for Omarchy-specific `fastfetch` modules and `foot` live theming.
-4. **Post-setup (Personal Mac only):** Installs and starts the **Rift** launchd service (`rift service install` & `rift service start`). On first run, grant Accessibility permissions in **System Settings → Privacy & Security → Accessibility**, run `rift service restart`, and press `Alt + Z`.
 
 ---
 
@@ -49,7 +48,7 @@ All packages are declared in [`home/.chezmoidata/packages.yaml`](./home/.chezmoi
 | **Core CLI** | `bat`, `btop`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `gh`, `jq`, `lazydocker`, `lazygit`, `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same | Per-distro official repo packages (`pacman`, `apt`, or `dnf`; `mise` installed via `pacman` or standalone `mise.run` on `apt`/`dnf`) |
 | **Containers** | `colima`, `docker`, `docker-compose`, `docker-buildx` | `colima`, `docker`, `docker-compose` | Native Docker (`docker`/`docker-compose`/`docker-buildx` on `pacman`, `docker.io`/`docker-compose` on `apt`, `moby-engine`/`docker-compose` on `dnf`) |
 | **Terminal & Font** | `kitty`, `font-caskaydia-cove-nerd-font` | `kitty`, `font-caskaydia-cove-nerd-font` | `foot` (launches `/usr/bin/fish`; includes Omarchy live theme when `is_omarchy` is true) |
-| **Profile / OS Extras** | `yazi`, `rift` | `1password-cli`, `bruno`, `mongodb-compass` (casks) | `yazi` (on `pacman`) |
+| **Profile / OS Extras** | `yazi` | `1password-cli`, `bruno`, `mongodb-compass` (casks) | `yazi` (on `pacman`) |
 | **Global `mise` Runtimes** | `node = "lts"` (for LazyVim Mason LSP) | `node = "lts"` | `node = "lts"` |
 
 All other language runtimes (Python, Go, Rust, project-specific Node versions, etc.) are intentionally kept out of global `mise` config so they stay isolated per project via project-local `mise.toml`.
@@ -133,5 +132,5 @@ TPM is automatically cloned to `~/.tmux/plugins/tpm` and plugins are installed o
 
 The following directories remain in the repository for historical reference only and are **deprecated** (not managed by chezmoi):
 
-- [`aerospace/`](./aerospace/) — Legacy macOS AeroSpace window manager config (replaced by `rift` on Personal Mac and Hyprland on Omarchy).
+- [`aerospace/`](./aerospace/) — Legacy macOS AeroSpace window manager config.
 - [`nix/`](./nix/) — Legacy Nix / Home Manager flake experiment (replaced by `chezmoi` + `mise`).

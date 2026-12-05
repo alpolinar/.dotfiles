@@ -1,7 +1,6 @@
 {{- if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/darwin/**
 .config/kitty/**
-.config/rift/**
 .colima/**
 .docker/config.json
 {{- end }}
@@ -12,6 +11,5 @@
 {{- end }}
 
 {{- if eq .profile "work" }}
-.config/rift/**
 .config/yazi/**
 {{- end }}

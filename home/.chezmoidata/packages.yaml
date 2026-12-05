@@ -28,7 +28,6 @@ packages:
       brews:
         - docker-buildx
         - yazi
-        - acsandmann/tap/rift
       casks: []
     work:
       brews: []

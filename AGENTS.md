@@ -14,12 +14,11 @@ Supported targets:
 
 - `.chezmoiroot` points chezmoi to `home/`. **Always edit managed dotfiles under `home/`**, using chezmoi naming conventions (`dot_config/`, `dot_gitconfig.tmpl`, `*.tmpl`).
 - `home/.chezmoi.toml.tmpl` — Prompts for `profile` (`personal` | `work`), detects `distro` (`.chezmoi.osRelease.id` on Linux, `"macos"` on macOS) and `pkg_manager` (`brew`, `pacman`, `apt`, `dnf`), and sets `is_omarchy` (`stat "/usr/share/omarchy"`).
-- `home/.chezmoiignore` — Filters OS-specific and profile-specific files and scripts (`.chezmoiscripts/darwin/**`, `.chezmoiscripts/linux/**`, `.config/kitty/**`, `.config/foot/**`, `.config/rift/**`, `.config/yazi/**`, `.colima/**`, `.docker/config.json`).
+- `home/.chezmoiignore` — Filters OS-specific and profile-specific files and scripts (`.chezmoiscripts/darwin/**`, `.chezmoiscripts/linux/**`, `.config/kitty/**`, `.config/foot/**`, `.config/yazi/**`, `.colima/**`, `.docker/config.json`).
 - `home/.chezmoiexternal.toml` — Declares external git repositories (Tmux Plugin Manager at `~/.tmux/plugins/tpm`).
 - `home/.chezmoidata/packages.yaml` — Single source of truth for all packages across `darwin.common`, `darwin.personal`, `darwin.work`, `linux.pacman`, `linux.apt`, and `linux.dnf`.
 - `home/.chezmoiscripts/` — Lifecycle scripts:
   - `darwin/run_onchange_after_10-mise-bootstrap.sh.tmpl` — Installs Homebrew + standalone `mise`, trusts `~/.config/mise/config.toml`, runs `mise bootstrap packages apply --yes` and `mise install --yes`.
-  - `darwin/run_once_after_20-setup-macos.sh.tmpl` — Installs/starts `rift` launchd service on `personal` Mac only.
   - `linux/run_onchange_before_10-install-packages.sh.tmpl` — Dispatches on `pkg_manager` (`pacman`, `apt`, or `dnf`) to check installed packages and install only missing ones from `packages.linux.<pkg_manager>`.
   - `linux/run_onchange_after_15-mise-tools.sh.tmpl` — Installs standalone `mise` via `mise.run` if missing (e.g., on `apt`/`dnf`), trusts `~/.config/mise/config.toml`, and runs `mise install --yes`.
   - `run_once_after_30-setup-tmux.sh.tmpl` — Headlessly installs tmux plugins via TPM.
