@@ -1,206 +1,195 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "file",
-    "source": "~/.config/fastfetch/logo.txt",
-    "color": {
-      "1": "cyan",
-      "2": "green"
-    },
+{{- if .is_omarchy }}
+    "type": "builtin",
+    "source": "Omarchy",
     "padding": {
-      "top": {{ if .is_omarchy }}6{{ else }}5{{ end }},
-      "right": 4,
-      "left": 3
+      "top": 4,
+      "right": 3,
+      "left": 2
     }
+{{- else if eq .chezmoi.os "darwin" }}
+    "type": "builtin",
+    "source": "macOS",
+    "padding": {
+      "top": 2,
+      "right": 3,
+      "left": 2
+    }
+{{- else }}
+    "type": "auto",
+    "padding": {
+      "top": 1,
+      "right": 3,
+      "left": 2
+    }
+{{- end }}
   },
   "display": {
-    "disableLinewrap": true
+    "separator": "",
+    "disableLinewrap": true,
+    "key": {
+      "width": 16
+    }
   },
   "modules": [
-    "break",
-    "break",
     {
       "type": "custom",
-      "format": "\u001b[90m┌──────────────────────Hardware──────────────────────┐"
+      "format": "{#90}╭─ {#green}Hardware {#90}──────────────────────────────────────────"
     },
     {
       "type": "host",
-      "key": " PC",
-      "keyColor": "green"
+      "key": "{#90}│ {#green}  Host"
     },
     {
       "type": "cpu",
-      "key": "│ ├",
-      "showPeCoreCount": true,
-      "keyColor": "green"
+      "key": "{#90}│ {#green}  CPU",
+      "showPeCoreCount": true
     },
     {
       "type": "gpu",
-      "key": "│ ├",
+      "key": "{#90}│ {#green}  GPU",
 {{- if .is_omarchy }}
       "detectionMethod": "pci",
 {{- end }}
-      "format": "{name}",
-      "keyColor": "green"
+      "format": "{name}"
     },
     {
       "type": "display",
-      "key": "│ ├󱄄",
-      "keyColor": "green"
+      "key": "{#90}│ {#green}󱄄  Display"
     },
     {
       "type": "disk",
-      "key": "│ ├󰋊",
-      "keyColor": "green"
+      "key": "{#90}│ {#green}󰋊  Disk"
     },
     {
       "type": "memory",
-      "key": "│ ├",
-      "keyColor": "green"
+      "key": "{#90}│ {#green}  Memory"
     },
     {
       "type": "swap",
-      "key": "└ └󰓡",
-      "keyColor": "green"
+      "key": "{#90}│ {#green}󰓡  Swap"
     },
     {
       "type": "custom",
-      "format": "\u001b[90m└────────────────────────────────────────────────────┘"
+      "format": "{#90}╰─────────────────────────────────────────────────────"
     },
     "break",
     {
       "type": "custom",
-      "format": "\u001b[90m┌──────────────────────Software──────────────────────┐"
+      "format": "{#90}╭─ {#blue}Software {#90}──────────────────────────────────────────"
     },
 {{- if .is_omarchy }}
     {
       "type": "command",
-      "key": "\ue900 OS",
-      "keyColor": "blue",
+      "key": "{#90}│ {#blue}\ue900  OS",
       "text": "version=$(omarchy-version) && echo \"Omarchy $version\""
     },
     {
       "type": "command",
-      "key": "│ ├󰘬",
-      "keyColor": "blue",
+      "key": "{#90}│ {#blue}󰘬  Branch",
       "text": "omarchy-version-branch"
     },
     {
       "type": "command",
-      "key": "│ ├󰔫",
-      "keyColor": "blue",
+      "key": "{#90}│ {#blue}󰔫  Channel",
       "text": "channel=$(omarchy-version-channel); echo \"$channel\""
     },
 {{- else }}
     {
       "type": "os",
-      "key": "󰍹 OS",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}{{ if eq .chezmoi.os "darwin" }}{{ else }}󰍹{{ end }}  OS"
     },
 {{- end }}
     {
       "type": "kernel",
-      "key": "│ ├",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}  Kernel"
     },
     {
       "type": "wm",
-      "key": "│ ├",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}  WM"
     },
 {{- if .is_omarchy }}
     {
       "type": "de",
-      "key": " DE",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}  DE"
     },
 {{- else }}
     {
       "type": "shell",
-      "key": "│ ├",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}  Shell"
     },
 {{- end }}
     {
       "type": "terminal",
-      "key": "│ ├",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}  Terminal"
     },
     {
       "type": "packages",
-      "key": "│ ├󰏖",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}󰏖  Packages"
     },
 {{- if .is_omarchy }}
     {
       "type": "wmtheme",
-      "key": "│ ├󰉼",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}󰉼  Theme"
     },
     {
       "type": "command",
-      "key": "│ ├󰸌",
-      "keyColor": "blue",
+      "key": "{#90}│ {#blue}󰸌  Colors",
       "text": "theme=$(omarchy-theme-current); echo -e \"$theme \\e[38m●\\e[37m●\\e[36m●\\e[35m●\\e[34m●\\e[33m●\\e[32m●\\e[31m●\""
     },
 {{- end }}
     {
       "type": "terminalfont",
-      "key": "└ └",
-      "keyColor": "blue"
+      "key": "{#90}│ {#blue}  Font"
     },
     {
       "type": "custom",
-      "format": "\u001b[90m└────────────────────────────────────────────────────┘"
+      "format": "{#90}╰─────────────────────────────────────────────────────"
     },
     "break",
 {{- if .is_omarchy }}
     {
       "type": "custom",
-      "format": "\u001b[90m┌────────────────Age / Uptime / Update───────────────┐"
+      "format": "{#90}╭─ {#magenta}Age / Uptime / Update {#90}─────────────────────────────"
     },
     {
       "type": "command",
-      "key": "󱦟 OS Age",
-      "keyColor": "magenta",
+      "key": "{#90}│ {#magenta}󱦟  OS Age",
       "text": "days=$(( ($(date +%s) - $(stat -c %W /var/log)) / 86400 )); omarchy-i18n --count \"$days\" about.days \"$days\""
     },
     {
       "type": "command",
-      "key": "󱫐 Uptime",
-      "keyColor": "magenta",
+      "key": "{#90}│ {#magenta}󱫐  Uptime",
       "text": "up=$(cut -d. -f1 /proc/uptime); d=$((up / 86400)); h=$((up % 86400 / 3600)); m=$((up % 3600 / 60)); if [ \"$d\" -gt 0 ]; then omarchy-i18n agents.durationDaysHours \"$d\" \"$h\"; elif [ \"$h\" -gt 0 ]; then omarchy-i18n battery.durationHoursMinutes \"$h\" \"$m\"; else omarchy-i18n battery.durationMinutes \"$m\"; fi"
     },
     {
       "type": "command",
-      "key": " Update",
-      "keyColor": "magenta",
+      "key": "{#90}│ {#magenta}  Update",
       "text": "updated=$(omarchy-version-pkgs); echo \"$updated\""
     },
     {
       "type": "custom",
-      "format": "\u001b[90m└────────────────────────────────────────────────────┘"
-    },
+      "format": "{#90}╰─────────────────────────────────────────────────────"
+    }
 {{- else }}
     {
       "type": "custom",
-      "format": "\u001b[90m┌───────────────────────System───────────────────────┐"
+      "format": "{#90}╭─ {#magenta}System {#90}────────────────────────────────────────────"
     },
     {
       "type": "uptime",
-      "key": "󱫐 Uptime",
-      "keyColor": "magenta"
+      "key": "{#90}│ {#magenta}󱫐  Uptime"
     },
     {
       "type": "battery",
-      "key": "󰁹 Battery",
-      "keyColor": "magenta"
+      "key": "{#90}│ {#magenta}󰁹  Battery"
     },
     {
       "type": "custom",
-      "format": "\u001b[90m└────────────────────────────────────────────────────┘"
-    },
+      "format": "{#90}╰─────────────────────────────────────────────────────"
+    }
 {{- end }}
-    "break"
   ]
 }
