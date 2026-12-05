@@ -1,0 +1,14 @@
+# Global mise configuration (managed by chezmoi)
+# Only node@lts is kept globally for LazyVim's Mason LSP installers
+# (plus pnpm@10 and Node version-file settings on darwin/work).
+# Isolate all other language runtimes per project via project-local mise.toml.
+[tools]
+node = "lts"
+{{- if and (eq .chezmoi.os "darwin") (eq .profile "work") }}
+pnpm = "10"
+
+[settings]
+experimental = true
+idiomatic_version_file_enable_tools = ["node"]
+legacy_version_file = true
+{{- end }}
