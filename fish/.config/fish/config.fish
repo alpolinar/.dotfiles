@@ -32,7 +32,3 @@ if status is-interactive
 end
 
 string match -q "$TERM_PROGRAM" kiro and . (kiro --locate-shell-integration-path fish)
-
-
-# Added by Antigravity CLI installer
-set -gx PATH "/Users/aru/.local/bin" $PATH
