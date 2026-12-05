@@ -1,8 +1,9 @@
-{{- $profile := promptChoiceOnce . "profile" "Select machine profile" (list "personal" "work") -}}
+{{- $profile := "personal" -}}
 {{- $distro := "" -}}
 {{- $pkgManager := "" -}}
 {{- $isOmarchy := false -}}
 {{- if eq .chezmoi.os "darwin" -}}
+{{-   $profile = promptChoiceOnce . "profile" "Select machine profile" (list "personal" "work") -}}
 {{-   $distro = "macos" -}}
 {{-   $pkgManager = "brew" -}}
 {{- else if eq .chezmoi.os "linux" -}}

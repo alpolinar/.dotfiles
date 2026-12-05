@@ -1,15 +1,19 @@
 {{- if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/darwin/**
-.config/kitty/**
 .colima/**
 .docker/config.json
 {{- end }}
 
 {{- if eq .chezmoi.os "darwin" }}
 .chezmoiscripts/linux/**
-.config/foot/**
+{{-   if eq .profile "work" }}
+.colima/**
+.docker/config.json
+{{-   end }}
 {{- end }}
 
-{{- if eq .profile "work" }}
-.config/yazi/**
+{{- if .is_omarchy }}
+.config/kitty/**
+{{- else }}
+.config/foot/**
 {{- end }}

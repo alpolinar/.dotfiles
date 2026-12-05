@@ -4,6 +4,7 @@
 {{- $distro := get . "distro" | default "linux" }}
 # packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
 # pkg_manager: {{ $pkgManager }}
+# is_omarchy: {{ get . "is_omarchy" | default false }}
 
 set -euo pipefail
 
@@ -16,6 +17,11 @@ fi
 packages=(
 {{- range .packages.linux.pacman }}
     {{ . | quote }}
+{{- end }}
+{{- if not (get . "is_omarchy" | default false) }}
+{{- range .packages.linux.pacman_non_omarchy }}
+    {{ . | quote }}
+{{- end }}
 {{- end }}
 )
 

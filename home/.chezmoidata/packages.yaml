@@ -3,19 +3,14 @@ packages:
     common:
       brews:
         - bat
-        - btop
-        - colima
-        - docker
-        - docker-compose
         - eza
         - fastfetch
         - fd
         - fish
         - fzf
         - gh
-        - jq
-        - lazydocker
         - lazygit
+        - mise
         - neovim
         - ripgrep
         - starship
@@ -26,67 +21,54 @@ packages:
         - kitty
     personal:
       brews:
+        - colima
+        - docker
         - docker-buildx
-        - yazi
+        - docker-compose
       casks: []
     work:
       brews: []
-      casks:
-        - 1password-cli
-        - bruno
-        - mongodb-compass
+      casks: []
   linux:
     pacman:
       - bat
-      - btop
-      - docker
-      - docker-buildx
-      - docker-compose
       - eza
       - fastfetch
       - fd
       - fish
       - fzf
       - github-cli
-      - jq
-      - lazydocker
       - lazygit
       - mise
       - neovim
       - ripgrep
       - starship
       - tmux
-      - yazi
+      - ttf-cascadia-code-nerd
       - zoxide
+    pacman_non_omarchy:
+      - kitty
     apt:
       - bat
-      - btop
       - curl
-      - docker.io
-      - docker-compose
       - fd-find
       - fish
       - fzf
       - gh
       - git
-      - jq
       - neovim
       - ripgrep
       - tmux
       - zoxide
     dnf:
       - bat
-      - btop
       - curl
-      - docker-compose
       - fastfetch
       - fd-find
       - fish
       - fzf
       - gh
       - git
-      - jq
-      - moby-engine
       - neovim
       - ripgrep
       - tmux

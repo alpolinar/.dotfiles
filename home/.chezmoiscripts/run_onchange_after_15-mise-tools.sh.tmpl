@@ -1,12 +1,12 @@
-{{- if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
-# mise config hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# mise config hash: {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
 
 set -euo pipefail
 
-export PATH="${HOME}/.local/bin:${PATH}"
+export PATH="/opt/homebrew/bin:/usr/local/bin:${HOME}/.local/bin:${PATH}"
+
 if ! command -v mise >/dev/null 2>&1; then
-    if command -v curl >/dev/null 2>&1; then
+    if [ "$(uname -s)" != "Darwin" ] && command -v curl >/dev/null 2>&1; then
         echo "[chezmoi] Installing standalone mise..."
         curl -fsSL https://mise.run | sh
     fi
@@ -20,4 +20,3 @@ fi
 echo "[chezmoi] Installing global mise tools..."
 mise trust "${HOME}/.config/mise/config.toml"
 mise install --yes
-{{- end -}}

@@ -1,0 +1,131 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+# profile:            {{ .profile }}
+
+set -euo pipefail
+
+# 1. Detect admin/sudo capability (false on IT-managed no-sudo Macs)
+HAS_SUDO=false
+if [ "$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null || id -Gn | tr ' ' '\n' | grep -qx "admin"; then
+    HAS_SUDO=true
+fi
+
+# 2. Ensure Homebrew is in PATH (install only when sudo/admin is available)
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv bash)"
+elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv bash)"
+elif [ -x "${HOME}/homebrew/bin/brew" ]; then
+    eval "$("${HOME}/homebrew/bin/brew" shellenv bash)"
+elif ! command -v brew >/dev/null 2>&1; then
+    if [ "$HAS_SUDO" = true ]; then
+        echo "[chezmoi] Installing Homebrew..."
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        if [ -x /opt/homebrew/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv bash)"
+        elif [ -x /usr/local/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv bash)"
+        fi
+    else
+        echo "[chezmoi] WARN: Homebrew not found and no admin/sudo privileges detected; install Homebrew via Iru first, then re-run 'chezmoi apply'."
+        exit 0
+    fi
+fi
+
+# 3. Install missing Homebrew formulae
+formulae=(
+{{- range .packages.darwin.common.brews }}
+    {{ . | quote }}
+{{- end }}
+{{- if eq .profile "personal" }}
+{{- range .packages.darwin.personal.brews }}
+    {{ . | quote }}
+{{- end }}
+{{- else if eq .profile "work" }}
+{{- range .packages.darwin.work.brews }}
+    {{ . | quote }}
+{{- end }}
+{{- end }}
+)
+
+installed_formulae="$(brew list --formula -1 2>/dev/null || true)"
+missing_formulae=()
+for pkg in "${formulae[@]}"; do
+    pkg_short="${pkg##*/}"
+    if ! grep -qx "$pkg" <<< "$installed_formulae" && ! grep -qx "$pkg_short" <<< "$installed_formulae"; then
+        missing_formulae+=("$pkg")
+    fi
+done
+
+if [ "${#missing_formulae[@]}" -eq 0 ]; then
+    echo "[chezmoi] All Homebrew formulae are already installed (profile: {{ .profile }})."
+else
+    echo "[chezmoi] Installing missing Homebrew formulae (profile: {{ .profile }}): ${missing_formulae[*]}"
+    brew install --formula "${missing_formulae[@]}"
+fi
+
+# 4. Install missing Homebrew casks (Iru & no-sudo safe)
+casks=(
+{{- range .packages.darwin.common.casks }}
+    {{ . | quote }}
+{{- end }}
+{{- if eq .profile "personal" }}
+{{- range .packages.darwin.personal.casks }}
+    {{ . | quote }}
+{{- end }}
+{{- else if eq .profile "work" }}
+{{- range .packages.darwin.work.casks }}
+    {{ . | quote }}
+{{- end }}
+{{- end }}
+)
+
+installed_casks="$(brew list --cask -1 2>/dev/null || true)"
+missing_casks=()
+for cask in "${casks[@]}"; do
+    cask_short="${cask##*/}"
+    if grep -qx "$cask" <<< "$installed_casks" || grep -qx "$cask_short" <<< "$installed_casks"; then
+        continue
+    fi
+    if [ "$cask_short" = "kitty" ] && { [ -d "/Applications/kitty.app" ] || [ -d "${HOME}/Applications/kitty.app" ]; }; then
+        echo "[chezmoi] Skipping cask 'kitty' (already installed outside Homebrew)."
+        continue
+    fi
+    if [ "$cask_short" = "font-caskaydia-cove-nerd-font" ] && ls "${HOME}/Library/Fonts/"*CaskaydiaCove* /Library/Fonts/*CaskaydiaCove* >/dev/null 2>&1; then
+        echo "[chezmoi] Skipping cask 'font-caskaydia-cove-nerd-font' (font already installed)."
+        continue
+    fi
+    missing_casks+=("$cask")
+done
+
+if [ "${#missing_casks[@]}" -eq 0 ]; then
+    echo "[chezmoi] All Homebrew casks are already installed (profile: {{ .profile }})."
+    exit 0
+fi
+
+cask_extra_args=()
+if [ ! -w "/Applications" ]; then
+    mkdir -p "${HOME}/Applications"
+    cask_extra_args+=("--appdir=${HOME}/Applications")
+fi
+
+for cask in "${missing_casks[@]}"; do
+    if [ "$HAS_SUDO" = false ]; then
+        cask_info="$(brew info --json=v2 --cask "$cask" 2>/dev/null || true)"
+        if grep -q '"pkg":' <<< "$cask_info"; then
+            echo "[chezmoi] WARN: Skipping cask '${cask}' (requires sudo for .pkg installer)."
+            continue
+        fi
+        echo "[chezmoi] Installing Homebrew cask (non-interactive): ${cask}"
+        if ! NONINTERACTIVE=1 brew install --cask "${cask_extra_args[@]}" "$cask"; then
+            echo "[chezmoi] WARN: Failed to install cask '${cask}' without sudo; continuing."
+        fi
+    else
+        echo "[chezmoi] Installing Homebrew cask: ${cask}"
+        if ! brew install --cask "${cask_extra_args[@]}" "$cask"; then
+            echo "[chezmoi] WARN: Failed to install cask '${cask}'; continuing."
+        fi
+    fi
+done
+{{- end -}}

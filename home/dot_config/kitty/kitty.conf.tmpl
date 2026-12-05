@@ -1,3 +1,4 @@
+# chezmoi:template:left-delimiter="#[[" right-delimiter="]]#"
 # vim:fileencoding=utf-8:foldmethod=marker
 
 # BEGIN_KITTY_THEME
@@ -1409,7 +1410,17 @@ background_opacity 0.95
 
 #: Advanced {{{
 
+#[[ if eq .chezmoi.os "darwin" -]]#
+#[[-   if stat "/opt/homebrew/bin/fish" -]]#
 shell /opt/homebrew/bin/fish
+#[[-   else if stat "/usr/local/bin/fish" -]]#
+shell /usr/local/bin/fish
+#[[-   else -]]#
+shell /opt/homebrew/bin/fish
+#[[-   end -]]#
+#[[- else -]]#
+shell /usr/bin/fish
+#[[- end ]]#
 
 #: The shell program to execute. The default value of . means to use
 #: the value of of the SHELL environment variable or if unset,

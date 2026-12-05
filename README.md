@@ -1,41 +1,53 @@
 # dotfiles
 
-Cross-platform, multi-profile dotfiles and workstation bootstrap powered by [**chezmoi**](https://www.chezmoi.io/) and [**mise**](https://mise.jdx.dev/).
+Cross-platform, multi-profile dotfiles and terminal environment bootstrap powered by [**chezmoi**](https://www.chezmoi.io/), native OS package managers (**Homebrew** / **`pacman`** / `apt` / `dnf`), and [**mise**](https://mise.jdx.dev/) (for language runtimes only).
 
 Supports:
-- **macOS (Personal)** — Homebrew packages via `mise bootstrap`, Kitty, Fish, LazyVim, Tmux, Colima, Yazi
-- **macOS (Work)** — Homebrew packages via `mise bootstrap` + work casks (`1password-cli`, `bruno`, `mongodb-compass`), Kitty, Fish, LazyVim, Tmux, Colima
-- **Linux (`pacman` / `apt` / `dnf`)** — Package-manager detection across Arch/CachyOS/Omarchy (`pacman`), Debian/Ubuntu (`apt`), and Fedora (`dnf`), Foot (with Fish, plus Omarchy live theming when `is_omarchy` is true), LazyVim, Tmux, Yazi
+- **macOS (Personal)** — Core terminal stack + Colima/Docker (`colima`, `docker`, `docker-compose`, `docker-buildx`) via native `brew install`, Kitty, Fish, LazyVim, Tmux
+- **macOS (Work — Iru / no-`sudo`)** — Core terminal stack via pre-installed Homebrew (zero `curl | sh`, no `sudo` required, skips Iru-installed apps), Kitty, Fish, LazyVim, Tmux
+- **Linux (`pacman` / `apt` / `dnf`)** — Package-manager detection across Arch/CachyOS (`kitty` + `ttf-cascadia-code-nerd`), Omarchy (`foot` with live theming when `is_omarchy` is true + `ttf-cascadia-code-nerd`), Debian/Ubuntu (`apt`), and Fedora (`dnf`)
 
 ---
 
 ## Quick Bootstrap
 
-On a fresh macOS or Linux machine:
+### macOS (Personal & Iru-managed Work Mac)
+
+Install `chezmoi` via Homebrew (no `curl | sh` required):
 
 ```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply alpolinar/.dotfiles
+brew install chezmoi
+chezmoi init --apply alpolinar/.dotfiles
 ```
 
-If `chezmoi` is already installed (e.g. `sudo pacman -S chezmoi` or `brew install chezmoi`):
+During `chezmoi init` on macOS, you will be prompted once to select a machine profile:
+- `personal` — Personal Mac (core terminal stack + Colima/Docker)
+- `work` — Work Mac (core terminal stack only; Iru & no-`sudo` safe)
+
+### Linux (Omarchy / CachyOS / `apt` / `dnf`)
+
+If `chezmoi` is already installed (e.g., `sudo pacman -S chezmoi`):
 
 ```bash
 chezmoi init --apply alpolinar/.dotfiles
 ```
 
-During `chezmoi init`, you will be prompted once to select a machine profile:
-- `personal` — Personal Mac or Linux
-- `work` — Work Mac
+Or on a fresh Linux machine:
 
-Your choice (along with detected `distro`, `pkg_manager`, and `is_omarchy`) is saved locally in `~/.config/chezmoi/chezmoi.toml` (untracked).
+```bash
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply alpolinar/.dotfiles
+```
+
+Linux requires **no interactive profile prompt** (`profile` defaults to `"personal"`, while `distro`, `pkg_manager`, and `is_omarchy` are auto-detected). Your choices are saved locally in `~/.config/chezmoi/chezmoi.toml` (untracked).
 
 ### What Bootstrap Does
 
-1. **Templates & deploys dotfiles** from [`home/`](./home/) based on OS and profile (`.chezmoiignore` + `.tmpl` files).
-2. **Clones Tmux Plugin Manager (TPM)** to `~/.tmux/plugins/tpm` via `.chezmoiexternal.toml` and installs tmux plugins headlessly.
-3. **Installs OS packages**:
-   - **macOS:** Ensures Homebrew and standalone `mise` are installed, renders `~/.config/mise/config.toml` with your profile's `[bootstrap.packages]`, and runs `mise bootstrap packages apply --yes` + `mise install --yes`.
-   - **Linux (`pacman` / `apt` / `dnf`):** Dispatches on the detected `pkg_manager` (`pacman`, `apt`, or `dnf`) using the corresponding list in [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml), skips already-installed packages (including virtual providers like Omarchy's `mise-bin`), installs missing ones, installs standalone `mise` if needed on `apt`/`dnf`, and runs `mise install --yes`. `is_omarchy` is only used for Omarchy-specific `fastfetch` modules and `foot` live theming.
+1. **Installs OS packages** (before deploying dotfiles, so `gh` is present when `~/.gitconfig` renders):
+   - **macOS:** Runs native `brew install --formula` and `brew install --cask` for missing packages in [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml). On no-`sudo` Work Macs, it skips Homebrew self-installation if missing, skips `.pkg` casks and Iru-installed apps in `/Applications`, falls back to `~/Applications` if `/Applications` is read-only, and runs casks with `NONINTERACTIVE=1`.
+   - **Linux (`pacman` / `apt` / `dnf`):** Dispatches on `pkg_manager` using [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml), skips already-installed packages (including virtual providers like Omarchy's `mise-bin`), adds `kitty` when `is_omarchy` is `false` (e.g., CachyOS), and installs only missing packages.
+2. **Templates & deploys dotfiles** from [`home/`](./home/) based on OS, `profile`, and `is_omarchy` (`.chezmoiignore` + `.tmpl` files).
+3. **Clones Tmux Plugin Manager (TPM)** to `~/.tmux/plugins/tpm` via `.chezmoiexternal.toml` and installs tmux plugins headlessly.
+4. **Installs global `mise` runtimes (`node = "lts"`, plus `pnpm = "10"` on `darwin/work`):** Runs `mise trust ~/.config/mise/config.toml` and `mise install --yes` using Homebrew `mise` on macOS or package-manager `mise` on Linux (only falling back to `mise.run` on non-macOS distros lacking `mise`).
 
 ---
 
@@ -43,13 +55,12 @@ Your choice (along with detected `distro`, `pkg_manager`, and `is_omarchy`) is s
 
 All packages are declared in [`home/.chezmoidata/packages.yaml`](./home/.chezmoidata/packages.yaml).
 
-| Category | Personal Mac | Work Mac | Linux (`pacman` / `apt` / `dnf`) |
-| :--- | :--- | :--- | :--- |
-| **Core CLI** | `bat`, `btop`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `gh`, `jq`, `lazydocker`, `lazygit`, `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same | Per-distro official repo packages (`pacman`, `apt`, or `dnf`; `mise` installed via `pacman` or standalone `mise.run` on `apt`/`dnf`) |
-| **Containers** | `colima`, `docker`, `docker-compose`, `docker-buildx` | `colima`, `docker`, `docker-compose` | Native Docker (`docker`/`docker-compose`/`docker-buildx` on `pacman`, `docker.io`/`docker-compose` on `apt`, `moby-engine`/`docker-compose` on `dnf`) |
-| **Terminal & Font** | `kitty`, `font-caskaydia-cove-nerd-font` | `kitty`, `font-caskaydia-cove-nerd-font` | `foot` (launches `/usr/bin/fish`; includes Omarchy live theme when `is_omarchy` is true) |
-| **Profile / OS Extras** | `yazi` | `1password-cli`, `bruno`, `mongodb-compass` (casks) | `yazi` (on `pacman`) |
-| **Global `mise` Runtimes** | `node = "lts"` (for LazyVim Mason LSP) | `node = "lts"` | `node = "lts"` |
+| Category | Personal Mac | Work Mac (Iru / no-`sudo`) | ThinkPad (Omarchy) | Desktop (CachyOS) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Core Terminal Stack** | `bat`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `gh`, `lazygit`, `mise`, `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same | `bat`, `eza`, `fastfetch`, `fd`, `fish`, `fzf`, `github-cli`, `lazygit`, `mise` (`mise-bin`), `neovim`, `ripgrep`, `starship`, `tmux`, `zoxide` | Same (`mise`) |
+| **Terminal & Font** | `kitty`, `font-caskaydia-cove-nerd-font` | `kitty`, `font-caskaydia-cove-nerd-font` | `foot` (live theme via `is_omarchy`), `ttf-cascadia-code-nerd` | `kitty`, `ttf-cascadia-code-nerd` |
+| **Profile Extras** | `colima`, `docker`, `docker-buildx`, `docker-compose` | *(managed via Iru / Homebrew outside dotfiles)* | *(configured per machine)* | *(configured per machine)* |
+| **Global `mise` Runtimes** | `node = "lts"` (for LazyVim Mason LSP) | `node = "lts"`, `pnpm = "10"` + Node version-file `[settings]` | `node = "lts"` | `node = "lts"` |
 
 All other language runtimes (Python, Go, Rust, project-specific Node versions, etc.) are intentionally kept out of global `mise` config so they stay isolated per project via project-local `mise.toml`.
 
@@ -110,12 +121,12 @@ chezmoi edit ~/.config/fish/config.fish
 chezmoi init --prompt
 ```
 
-### Mise
+### Packages & Mise
 
 ```bash
-# On macOS: inspect or upgrade Homebrew packages managed by mise bootstrap
-mise bootstrap packages status
-mise bootstrap packages upgrade
+# Upgrade OS packages
+brew upgrade                  # macOS
+sudo pacman -Syu              # Omarchy / CachyOS
 
 # Per-project runtime isolation (run inside a project directory)
 mise use node@22
