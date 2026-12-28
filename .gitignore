@@ -1,9 +1,12 @@
+# macOS / OS metadata
+.DS_Store
+
+# Machine-specific / local override files (never commit)
+*.local
+*.local.fish
+.env
+.env.*
+
+# Runtime-generated tool state (safety net against accidental `chezmoi add`)
 **/fish_variables
-**/fish/fish_plugins
-
-**/fish/functions/*bass.*
-**/**/lazy-lock.json
-
-tmux/.config/tmux/plugins
-
-env
+**/lazy-lock.json
